@@ -7,35 +7,22 @@ public class EnemyLightVisual : MonoBehaviour
     [Header("Material")]
     [SerializeField] private Renderer sphereRenderer;
     [SerializeField] private string intensityProperty = "_Intensity";
-    [SerializeField] private string colorProperty = "_Color";
 
     [Header("Brightness")]
     [SerializeField] private float inactiveBrightness = 0.2f;
     [SerializeField] private float activeBrightness = 5f;
     [SerializeField] private float transitionSpeed = 20f;
 
-    [Header("Random Blink Pattern")]
-    [SerializeField] private int minimumPulses = 3;
-    [SerializeField] private int maximumPulses = 7;
-
-    [Range(0f, 1f)]
-    [SerializeField] private float longFlashChance = 0.35f;
-
-    [SerializeField] private float shortFlashDuration = 0.2f;
-    [SerializeField] private float longFlashDuration = 0.7f;
-
-    [SerializeField] private float minimumPause = 0.2f;
-    [SerializeField] private float maximumPause = 0.8f;
-    [SerializeField] private float patternRepeatPause = 2f;
+    [Header("Timing")]
     [SerializeField] private float initialBlackoutDuration = 2f;
+    [SerializeField] private float patternRepeatPause = 2f;
 
-    [Header("Test Results")]
-    [SerializeField] private Color successColor = Color.green;
-    [SerializeField] private Color failureColor = Color.red;
-    [SerializeField] private float resultDuration = 3f;
+    [Header("Failed Attempt")]
+    [SerializeField] private float attemptFailureBrightness = 10f;
+    [SerializeField] private float attemptFailureDuration = 0.5f;
+    [SerializeField] private float attemptFailureScale = 1.5f;
 
     private Material material;
-    private Color originalColor;
 
     private float currentBrightness;
     private float targetBrightness;
@@ -43,29 +30,22 @@ public class EnemyLightVisual : MonoBehaviour
     private bool isActive;
     private bool isObserved;
 
+    private float[] flashDurations;
+    private float[] pauseDurations;
+
     private Coroutine blinkRoutine;
-    private Coroutine resultRoutine;
+    private Coroutine failureRoutine;
 
-    private BlinkPulse[] generatedPattern;
-
-    private struct BlinkPulse
-    {
-        public float duration;
-        public float pauseAfter;
-    }
+    private Vector3 originalScale;
 
     void Awake()
     {
         material = sphereRenderer.material;
 
-        originalColor = material.GetColor(colorProperty);
-
         currentBrightness = inactiveBrightness;
         targetBrightness = inactiveBrightness;
-
+        originalScale = transform.localScale;
         UpdateMaterial();
-
-        GeneratePattern();
     }
 
     void Update()
@@ -84,63 +64,10 @@ public class EnemyLightVisual : MonoBehaviour
         material.SetFloat(intensityProperty, currentBrightness);
     }
 
-    void GeneratePattern()
+    public void SetPattern(float[] flashes, float[] pauses)
     {
-        int pulseCount = Random.Range(
-            minimumPulses,
-            maximumPulses + 1
-        );
-
-        generatedPattern = new BlinkPulse[pulseCount];
-
-        for (int i = 0; i < pulseCount; i++)
-        {
-            bool isLong = Random.value < longFlashChance;
-
-            generatedPattern[i] = new BlinkPulse
-            {
-                duration = isLong
-                    ? longFlashDuration
-                    : shortFlashDuration,
-
-                pauseAfter = Random.Range(
-                    minimumPause,
-                    maximumPause
-                )
-            };
-        }
-
-        Debug.Log(
-            gameObject.name + " generated a pattern with "
-            + pulseCount + " flashes."
-        );
-    }
-
-    public void SetActive(bool active)
-    {
-        isActive = active;
-
-        if (blinkRoutine != null)
-            StopCoroutine(blinkRoutine);
-
-        if (resultRoutine != null)
-            StopCoroutine(resultRoutine);
-
-        blinkRoutine = null;
-        resultRoutine = null;
-
-        material.SetColor(colorProperty, originalColor);
-
-        if (active)
-        {
-            blinkRoutine = StartCoroutine(BlinkPattern());
-        }
-        else
-        {
-            targetBrightness = isObserved
-                ? activeBrightness
-                : inactiveBrightness;
-        }
+        flashDurations = flashes;
+        pauseDurations = pauses;
     }
 
     public void SetObserved(bool observed)
@@ -155,71 +82,144 @@ public class EnemyLightVisual : MonoBehaviour
         }
     }
 
+    public void SetActive(bool active)
+    {
+        isActive = active;
+
+        StopVisualCoroutines();
+
+        if (active)
+        {
+            if (flashDurations == null || pauseDurations == null)
+            {
+                Debug.LogError("No pattern assigned to " + gameObject.name);
+                return;
+            }
+
+            blinkRoutine = StartCoroutine(BlinkPattern());
+        }
+        else
+        {
+            targetBrightness = isObserved
+                ? activeBrightness
+                : inactiveBrightness;
+        }
+    }
+
     IEnumerator BlinkPattern()
     {
-        // Initial blackout before the first sequence
         targetBrightness = 0f;
         yield return new WaitForSeconds(initialBlackoutDuration);
 
         while (isActive)
         {
-            foreach (BlinkPulse pulse in generatedPattern)
+            for (int i = 0; i < flashDurations.Length; i++)
             {
-                // Flash ON
                 targetBrightness = activeBrightness;
-                yield return new WaitForSeconds(pulse.duration);
+                yield return new WaitForSeconds(flashDurations[i]);
 
-                // Flash OFF
                 targetBrightness = 0f;
-                yield return new WaitForSeconds(pulse.pauseAfter);
+                yield return new WaitForSeconds(pauseDurations[i]);
             }
 
-            // Pause before repeating the entire pattern
             yield return new WaitForSeconds(patternRepeatPause);
         }
     }
 
-    public void ShowSuccess()
+    public void ShowAttemptFailure()
     {
-        ShowResult(successColor);
-    }
-
-    public void ShowFailure()
-    {
-        ShowResult(failureColor);
-    }
-
-    void ShowResult(Color resultColor)
-    {
-        if (resultRoutine != null)
-            StopCoroutine(resultRoutine);
+        if (failureRoutine != null)
+            StopCoroutine(failureRoutine);
 
         if (blinkRoutine != null)
             StopCoroutine(blinkRoutine);
 
         blinkRoutine = null;
 
-        resultRoutine = StartCoroutine(ResultSequence(resultColor));
+        failureRoutine = StartCoroutine(AttemptFailureSequence());
     }
 
-    IEnumerator ResultSequence(Color resultColor)
+    IEnumerator AttemptFailureSequence()
     {
-        material.SetColor(colorProperty, resultColor);
-        targetBrightness = activeBrightness;
+        targetBrightness = attemptFailureBrightness;
+        transform.localScale = originalScale * attemptFailureScale;
 
-        yield return new WaitForSeconds(resultDuration);
+        yield return new WaitForSeconds(attemptFailureDuration);
 
-        material.SetColor(colorProperty, originalColor);
-
-        resultRoutine = null;
+        transform.localScale = originalScale;
+        failureRoutine = null;
 
         if (isActive)
-        {
             blinkRoutine = StartCoroutine(BlinkPattern());
-        }
-        else
-        {
-            targetBrightness = inactiveBrightness;
-        }
+    }
+
+    // Used by EnemyGroupController to synchronize the failure flash.
+    public void SetBrightness(float brightness)
+    {
+        currentBrightness = brightness;
+        targetBrightness = brightness;
+        UpdateMaterial();
+    }
+
+    public void TurnOff()
+    {
+        isActive = false;
+        isObserved = false;
+
+        StopVisualCoroutines();
+
+        targetBrightness = 0f;
+    }
+
+    private void StopVisualCoroutines()
+    {
+        if (blinkRoutine != null)
+            StopCoroutine(blinkRoutine);
+
+        if (failureRoutine != null)
+            StopCoroutine(failureRoutine);
+
+        blinkRoutine = null;
+        failureRoutine = null;
+    }
+
+    public void SetVisible(bool visible)
+    {
+        sphereRenderer.enabled = visible;
+    }
+
+    public void SetScaleMultiplier(float multiplier)
+    {
+        transform.localScale = originalScale * multiplier;
     }
 }
+
+//void ShowResult(Color resultColor)
+//{
+//    if (resultRoutine != null)
+//        StopCoroutine(resultRoutine);
+
+//    if (blinkRoutine != null)
+//        StopCoroutine(blinkRoutine);
+
+//    blinkRoutine = null;
+//    resultRoutine = StartCoroutine(ResultSequence(resultColor));
+//}
+
+//IEnumerator ResultSequence(Color resultColor)
+//{
+//    material.SetColor(colorProperty, resultColor);
+//    targetBrightness = activeBrightness;
+
+//    yield return new WaitForSeconds(resultDuration);
+
+//    material.SetColor(colorProperty, originalColor);
+//    resultRoutine = null;
+
+//    if (isActive)
+//        blinkRoutine = StartCoroutine(BlinkPattern());
+//    else
+//        targetBrightness = isObserved
+//            ? activeBrightness
+//            : inactiveBrightness;
+//}

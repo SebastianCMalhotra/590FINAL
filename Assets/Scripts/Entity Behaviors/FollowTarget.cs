@@ -1,20 +1,8 @@
 
-
-
 using UnityEngine;
 
 public class LightSphereMovement : MonoBehaviour
 {
-
-    //    [SerializeField] private Transform target;
-    //    [SerializeField] private Vector3 offset;
-
-    //    void LateUpdate()
-    //    {
-    //        if (target == null) return;
-
-    //        transform.position = target.position + offset;
-    //    }
     [Header("Target")]
     [SerializeField] private Transform player;
 
@@ -24,12 +12,35 @@ public class LightSphereMovement : MonoBehaviour
     [SerializeField] private float retreatSpeed = 50f;
     [SerializeField] private float followSpeed = 50f;
 
+    [Header("Rotation")]
+    [SerializeField] private float rotationSpeed = 5f;
+
+    private float randomRoll;
+    void Start()
+    {
+        randomRoll = Random.Range(0f, 360f);
+    }
     void Update()
     {
         if (player == null)
         {
             print("PLAYER NOT DETECTED");
             return;
+        }
+
+        // Face the player (ignore vertical angle)
+        Vector3 lookDirection = player.position - transform.position;
+        lookDirection.y = 0f;
+
+        if (lookDirection.sqrMagnitude > 0.001f)
+        {
+            Quaternion targetRotation = Quaternion.LookRotation(lookDirection);
+            targetRotation *= Quaternion.Euler(0f, 0f, randomRoll);
+            transform.rotation = Quaternion.Slerp(
+                transform.rotation,
+                targetRotation,
+                rotationSpeed * Time.deltaTime
+            );
         }
 
         Vector3 offset = transform.position - player.position;
@@ -42,6 +53,7 @@ public class LightSphereMovement : MonoBehaviour
         {
             Vector3 direction = offset.normalized;
             Vector3 targetPosition = player.position + direction * minimumDistance;
+            targetPosition.y = transform.position.y;
 
             transform.position = Vector3.MoveTowards(
                 transform.position,
@@ -54,6 +66,7 @@ public class LightSphereMovement : MonoBehaviour
         {
             Vector3 direction = -offset.normalized;
             Vector3 targetPosition = player.position - direction * maximumDistance;
+            targetPosition.y = transform.position.y;
 
             transform.position = Vector3.MoveTowards(
                 transform.position,

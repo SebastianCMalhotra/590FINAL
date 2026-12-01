@@ -28,7 +28,7 @@ Transform:
   m_GameObject: {fileID: 494388751874677455}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.7071, y: -0.274, z: 0}
+  m_LocalPosition: {x: -0.901, y: -0.556, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -112,6 +112,7 @@ MonoBehaviour:
   patternRepeatPause: 2
   attemptFailureBrightness: 10
   attemptFailureDuration: 0.5
+  attemptFailureScale: 1.5
 --- !u!1 &874070911179855557
 GameObject:
   m_ObjectHideFlags: 0
@@ -179,6 +180,7 @@ MonoBehaviour:
   failureFlashDuration: 0.8
   sphereFlashPeakBrightness: 30
   spotlightPeakIntensity: 1000
+  failureFlashPeakScale: 3
   successDisappearDelay: 1
 --- !u!114 &4940875213129996814
 MonoBehaviour:
@@ -361,6 +363,7 @@ MonoBehaviour:
   patternRepeatPause: 2
   attemptFailureBrightness: 10
   attemptFailureDuration: 0.5
+  attemptFailureScale: 1.5
 --- !u!1 &5690674341306043077
 GameObject:
   m_ObjectHideFlags: 0
@@ -569,7 +572,7 @@ Transform:
   m_GameObject: {fileID: 8519644129241255920}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.7071, y: -0.274, z: 0}
+  m_LocalPosition: {x: 0.901, y: -0.556, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -653,3 +656,4 @@ MonoBehaviour:
   patternRepeatPause: 2
   attemptFailureBrightness: 10
   attemptFailureDuration: 0.5
+  attemptFailureScale: 1.5

@@ -1440,7 +1440,7 @@ MonoBehaviour:
   _rigidbody: {fileID: 844161178}
   _kinematicWhileSelected: 1
   _throwWhenUnselected: 1
-  _forceKinematicDisabled: 0
+  _forceKinematicDisabled: 1
 --- !u!54 &844161178
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -1464,7 +1464,7 @@ Rigidbody:
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
   m_UseGravity: 1
-  m_IsKinematic: 0
+  m_IsKinematic: 1
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
@@ -1556,7 +1556,7 @@ Transform:
   m_GameObject: {fileID: 844161176}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.5, y: 0.62, z: 1.525}
+  m_LocalPosition: {x: -0.108, y: 1.545, z: 1.525}
   m_LocalScale: {x: 0.52066636, y: 0.52066636, z: 0.52066636}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2363,6 +2363,118 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2873275160947722341, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
   m_PrefabInstance: {fileID: 210748147}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1720095912
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1720095914}
+  - component: {fileID: 1720095913}
+  - component: {fileID: 1720095915}
+  - component: {fileID: 1720095916}
+  m_Layer: 0
+  m_Name: LanternController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1720095913
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1720095912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2daf66dbb6a49ea4cbb4ffb62b2a664c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LanternController
+  lanternLight: {fileID: 977168271}
+  fadeSpeed: 10
+  minIntensity: 0.05
+  maxIntensity: 5
+  enemyHandler: {fileID: 1293584181}
+  lanternFuel: {fileID: 1720095915}
+  lanternFlicker: {fileID: 1720095916}
+  flickerCheckInterval: 1
+--- !u!4 &1720095914
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1720095912}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.13591, y: 0.09514, z: 0.1359}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1720095915
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1720095912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49eac9be77071d54299c6a3f221d81b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LanternFuel
+  maxFuel: 180
+  currentFuel: 180
+  consumptionRate: 1
+--- !u!114 &1720095916
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1720095912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b1639fef0c4f234b9a13f2aec276d13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LanternFlicker
+  currentLevel: 1
+  levels:
+  - minInterval: 0
+    maxInterval: 0
+    minDuration: 0
+    maxDuration: 0
+    intensityReduction: 0
+    flickerSpeed: 0.4
+    ambientStrength: 0.4
+  - minInterval: 6
+    maxInterval: 10
+    minDuration: 1
+    maxDuration: 2
+    intensityReduction: 0.4
+    flickerSpeed: 0.3
+    ambientStrength: 0.5
+  - minInterval: 2
+    maxInterval: 6
+    minDuration: 2
+    maxDuration: 3
+    intensityReduction: 0.6
+    flickerSpeed: 0.2
+    ambientStrength: 0.6
+  - minInterval: 0.5
+    maxInterval: 0.8
+    minDuration: 3
+    maxDuration: 4
+    intensityReduction: 0.9
+    flickerSpeed: 0.1
+    ambientStrength: 0.8
+  responseSpeed: 10
 --- !u!1 &1793877448
 GameObject:
   m_ObjectHideFlags: 0
@@ -4400,15 +4512,19 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7133927076906790766}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2daf66dbb6a49ea4cbb4ffb62b2a664c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LanternController
   lanternLight: {fileID: 977168271}
   fadeSpeed: 10
+  minIntensity: 0.5
   maxIntensity: 2
   enemyHandler: {fileID: 1293584181}
+  lanternFuel: {fileID: 0}
+  lanternFlicker: {fileID: 0}
+  flickerCheckInterval: 1
 --- !u!4 &9139567675947778053
 Transform:
   m_ObjectHideFlags: 0
@@ -4482,6 +4598,7 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 1556158483}
+  - {fileID: 1720095914}
   - {fileID: 1293584182}
   - {fileID: 832575519}
   - {fileID: 202118696}

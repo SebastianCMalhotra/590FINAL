@@ -78,6 +78,7 @@ public class EnemyGroupController : MonoBehaviour
     [Header("Success")]
     [SerializeField] private float successDisappearDelay = 1f;
 
+    public bool MarkedForDestruction = false;
     private void Start()
     {
         GeneratePattern();
@@ -473,6 +474,8 @@ public class EnemyGroupController : MonoBehaviour
             failureSpotlight.intensity = 0f;
             failureSpotlight.enabled = false;
         }
+
+        GameMaster.Instance.PlayerTakeDamage();
 
         Destroy(gameObject);
     }

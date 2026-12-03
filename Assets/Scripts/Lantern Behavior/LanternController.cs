@@ -13,7 +13,7 @@ public class LanternController : MonoBehaviour
     [SerializeField] private EnemyHandler enemyHandler;
 
     private float targetIntensity;
-    private bool lanternIsOn;
+    public bool lanternIsOn;
 
     [Header("Fuel")]
     [SerializeField] private LanternFuel lanternFuel;

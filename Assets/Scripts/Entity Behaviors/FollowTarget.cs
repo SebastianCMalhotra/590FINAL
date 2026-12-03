@@ -4,7 +4,7 @@ using UnityEngine;
 public class LightSphereMovement : MonoBehaviour
 {
     [Header("Target")]
-    [SerializeField] private Transform player;
+    [SerializeField] public Transform player;
 
     [Header("Movement")]
     [SerializeField] private float minimumDistance = 15f;
@@ -64,6 +64,7 @@ public class LightSphereMovement : MonoBehaviour
         // Player is too far: follow
         else if (distance > maximumDistance)
         {
+            Debug.Log("IT'S TOO FAR");
             Vector3 direction = -offset.normalized;
             Vector3 targetPosition = player.position - direction * maximumDistance;
             targetPosition.y = transform.position.y;

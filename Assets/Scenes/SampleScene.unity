@@ -1017,6 +1017,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: EntityGroup
       objectReference: {fileID: 0}
+    - target: {fileID: 874070911179855557, guid: 25766e6747bbff64696ffcc7cf98e615, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 990029786018886420, guid: 25766e6747bbff64696ffcc7cf98e615, type: 3}
       propertyPath: maximumPulses
       value: 5
@@ -1263,17 +1267,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 176459109537969705, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
   m_PrefabInstance: {fileID: 210748147}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &609894065 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 990029786018886420, guid: 25766e6747bbff64696ffcc7cf98e615, type: 3}
-  m_PrefabInstance: {fileID: 421493141}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b5b25c46199d5c04a8b9df821a4c0682, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyGroupController
 --- !u!1 &641633294
 GameObject:
   m_ObjectHideFlags: 0
@@ -1671,11 +1664,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3903482225804038112, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
   m_PrefabInstance: {fileID: 210748147}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &936349818 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 3903482226444188757, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
-  m_PrefabInstance: {fileID: 210748147}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &948281591 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8479137401833294257, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
@@ -2006,11 +1994,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3d3ce4e144f33134792bde16e4c5df28, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHandlerScript
-  PlayerHead: {fileID: 0}
-  MaxLights: 10
-  TotalDegreesPerLight: 30
-  enemyGroups:
-  - {fileID: 609894065}
+  PlayerPosition: {fileID: 923780015}
+  PlayerLantern: {fileID: 1720095913}
+  MaxLights: 4
+  DistanceFromPlayer: 20
+  enemyGroups: []
+  enemyPrefab: {fileID: 990029786018886420, guid: 25766e6747bbff64696ffcc7cf98e615, type: 3}
 --- !u!4 &1293584182
 Transform:
   m_ObjectHideFlags: 0
@@ -2334,10 +2323,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameMaster
   PlayerInitialHealth: 5
-  InitialTimeLeft: 360
+  InitialTimeLeft: 315
+  CurrentTimeLeft: 0
   PlayerInitialLanternFuel: 10
   PlayerColdnessLevel: 0
   AggressionLevel: 0
+  TimeLeftUntilEnemySpawn: 15
+  enemyHandler: {fileID: 1293584181}
 --- !u!4 &1578999857 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7485694760892263526, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
@@ -2399,6 +2391,7 @@ MonoBehaviour:
   minIntensity: 0.05
   maxIntensity: 5
   enemyHandler: {fileID: 1293584181}
+  lanternIsOn: 0
   lanternFuel: {fileID: 1720095915}
   lanternFlicker: {fileID: 1720095916}
   flickerCheckInterval: 1
@@ -2591,10 +2584,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3d3ce4e144f33134792bde16e4c5df28, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  PlayerHead: {fileID: 936349818}
-  MaxLights: 10
-  TotalDegreesPerLight: 30
+  PlayerPosition: {fileID: 0}
+  PlayerLantern: {fileID: 0}
+  MaxLights: 4
+  DistanceFromPlayer: 20
   enemyGroups: []
+  enemyPrefab: {fileID: 0}
 --- !u!1 &1806279819
 GameObject:
   m_ObjectHideFlags: 0
@@ -4522,6 +4517,7 @@ MonoBehaviour:
   minIntensity: 0.5
   maxIntensity: 2
   enemyHandler: {fileID: 1293584181}
+  lanternIsOn: 0
   lanternFuel: {fileID: 0}
   lanternFlicker: {fileID: 0}
   flickerCheckInterval: 1

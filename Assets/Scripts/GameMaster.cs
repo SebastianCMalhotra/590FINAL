@@ -1,20 +1,37 @@
 using UnityEngine;
 using System.Collections;
 using System.Threading;
+using Unity.VisualScripting;
 
 public class GameMaster : MonoBehaviour
 {
 
+    public static GameMaster Instance {get; private set;}
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+    }
+
     public int PlayerInitialHealth= 5;
-    private int PlayerCurrentHealth = 0;
-    public int InitialTimeLeft = 360;
-    private int CurrentTimeLeft = 0;
+    [SerializeField] private int PlayerCurrentHealth = 0;
+    public int InitialTimeLeft = 315;
+    [SerializeField] private int CurrentTimeLeft = 0;
     public float PlayerInitialLanternFuel = 10.0f;
     private float PlayerCurrentLanternFuel = 0.0f;
     public float PlayerColdnessLevel = 0.0f; // will always start at 0 (not cold)
     
-    [Range(0.0f, 1.0f)] // these are cool you can control them in the unity inspector so they can only be editted to these values.
-    public float AggressionLevel = 0.0f;
+    [Range(0, 5)] // these are cool you can control them in the unity inspector so they can only be editted to these values.
+    public int AggressionLevel = 0;
+    [SerializeField] private int TimeLeftUntilEnemySpawn = 15;
+
+    public EnemyHandler enemyHandler;
     
 
 
@@ -33,6 +50,17 @@ public class GameMaster : MonoBehaviour
     {
         
         CurrentTimeLeft--;
+        TimeLeftUntilEnemySpawn--;
+        if (CurrentTimeLeft != 0 && CurrentTimeLeft % 60 == 0)
+        {
+            SetAggressionLevel(); // decomment this if you want to set custom aggression levels!
+        }
+        if (TimeLeftUntilEnemySpawn <= 0)
+        {
+            enemyHandler.SpawnEnemy();
+            TimeLeftUntilEnemySpawn = GetEnemySpawnTime();
+            Debug.Log("enemy spawned and now time left is: " + TimeLeftUntilEnemySpawn);
+        }
         if (CurrentTimeLeft <= 0) 
         { 
             GameBeaten = true;
@@ -49,12 +77,70 @@ public class GameMaster : MonoBehaviour
         }
     }
 
+    private void OnSpawnInterval()
+    {
+        enemyHandler.SpawnEnemy();
+    }
 
+    private void SetAggressionLevel()
+    {
+        switch (CurrentTimeLeft)
+        {
+            case 300:
+                AggressionLevel = 1;
+                break;
+            case 240:
+                AggressionLevel = 2;
+                break;
+            case 180:
+                AggressionLevel = 3;
+                break;
+            case 120:
+                AggressionLevel = 4;
+                break;
+            case 60:
+                AggressionLevel = 5;
+                break;
+            default:
+                Debug.Log("This should never be called at this point! CTL: " + CurrentTimeLeft);
+                break;
+        }
+    }
+
+    private int GetEnemySpawnTime()
+    {
+        switch (AggressionLevel)
+        {
+            case 1:
+                return 30;
+            case 2:
+                return 25;
+            case 3:
+                return 20;
+            case 4:
+                return 15;
+            case 5:
+                return 10;
+            default:
+                return -1;
+        }
+    }
+
+    // code that runs when the player takes damage
+    public void PlayerTakeDamage()
+    {
+        PlayerCurrentHealth--;
+        if (PlayerCurrentHealth <= 0)
+        {
+            EndGame();
+            LossScenario();
+        }
+    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        OnGameStart();
     }
 
     /// <summary>
@@ -66,6 +152,12 @@ public class GameMaster : MonoBehaviour
         CurrentTimeLeft = InitialTimeLeft;
         PlayerCurrentLanternFuel = PlayerInitialLanternFuel;
         PlayerColdnessLevel = 0.0f;
+        timerCoroutine = StartCoroutine(OneSecondLoop());
+    }
+
+    void EndGame()
+    {
+        // code here that runs when the game is over
     }
 
     void WinScenario()

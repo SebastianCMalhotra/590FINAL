@@ -32,8 +32,8 @@ public class GameMaster : MonoBehaviour
     [SerializeField] private int TimeLeftUntilEnemySpawn = 15;
 
     public EnemyHandler enemyHandler;
-    
 
+    [SerializeField] private LanternController lanternController;
 
     private bool GameBeaten = false;
     private Coroutine timerCoroutine; // acts as our timer that goes every second
@@ -130,6 +130,7 @@ public class GameMaster : MonoBehaviour
     public void PlayerTakeDamage()
     {
         PlayerCurrentHealth--;
+        lanternController.TriggerJumpscareFlicker();
         if (PlayerCurrentHealth <= 0)
         {
             EndGame();

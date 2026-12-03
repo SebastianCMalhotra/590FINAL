@@ -100,6 +100,18 @@ public class LanternFlicker : MonoBehaviour
     public float CurrentMultiplier => currentMultiplier;
     public int LevelCount => levels.Length;
 
+
+    [Header("Jumpscare Flicker")]
+    [SerializeField] private float jumpscareDuration = 2f;
+    [SerializeField] private float jumpscareFlickerSpeed = 0.05f;
+
+    [Range(0f, 1f)]
+    [SerializeField] private float jumpscareIntensityReduction = 0.95f;
+
+    private float jumpscareTimer;
+    private float jumpscareIntervalTimer;
+    private float jumpscareMultiplier = 1f;
+    private bool isJumpscareFlickering;
     void Start()
     {
         ScheduleNextFlicker();
@@ -111,8 +123,10 @@ public class LanternFlicker : MonoBehaviour
 
         UpdateAmbient(settings);
         UpdateFlicker(settings);
+        UpdateJumpscareFlicker();
 
-        float targetMultiplier = ambientMultiplier * eventMultiplier;
+        float targetMultiplier = ambientMultiplier *
+            (isJumpscareFlickering ? jumpscareMultiplier : eventMultiplier);
 
         currentMultiplier = Mathf.Lerp(
             currentMultiplier,
@@ -220,5 +234,39 @@ public class LanternFlicker : MonoBehaviour
             eventMultiplier = 1f;
             ScheduleNextFlicker();
         }
+    }
+
+    void UpdateJumpscareFlicker()
+    {
+        if (!isJumpscareFlickering)
+            return;
+
+        jumpscareTimer -= Time.deltaTime;
+        jumpscareIntervalTimer -= Time.deltaTime;
+
+        if (jumpscareIntervalTimer <= 0f)
+        {
+            jumpscareMultiplier = Random.Range(
+                1f - jumpscareIntensityReduction,
+                1f
+            );
+
+            jumpscareIntervalTimer = jumpscareFlickerSpeed;
+        }
+
+        if (jumpscareTimer <= 0f)
+        {
+            isJumpscareFlickering = false;
+            jumpscareMultiplier = 1f;
+        }
+    }
+
+    //just call lanternFlicker.TriggerJumpscareFlicker();
+    public void TriggerJumpscareFlicker()
+    {
+        isJumpscareFlickering = true;
+
+        jumpscareTimer = jumpscareDuration;
+        jumpscareIntervalTimer = 0f;
     }
 }

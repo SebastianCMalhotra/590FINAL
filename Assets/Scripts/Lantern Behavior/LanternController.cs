@@ -24,28 +24,35 @@ public class LanternController : MonoBehaviour
 
     private float flickerCheckTimer;
     private int currentFlickerLevel = 1;
+
+    [Header("Refuel Effect")]
+    [SerializeField] private float refuelBoostMultiplier = 2f;
+    [SerializeField] private float refuelDuration = 1.5f;
+
+    private float refuelTimer;
+    private float refuelMultiplier = 1f;
+
     void Start()
     {
         targetIntensity = lanternLight.intensity;
         lanternIsOn = targetIntensity > 0.01f;
 
-        // Synchronize initial state, not a player input.
         enemyHandler.SetLanternOn(lanternIsOn);
         UpdateFlickerLevel();
     }
 
     void Update()
     {
-
         if (OVRInput.GetDown(OVRInput.RawButton.RIndexTrigger))
         {
             if (!lanternIsOn && !lanternFuel.HasFuel())
                 return;
 
             lanternIsOn = !lanternIsOn;
+
             targetIntensity = lanternIsOn
-            ? Mathf.Lerp(minIntensity, maxIntensity, lanternFuel.FuelPercentage)
-            : 0f;
+                ? Mathf.Lerp(minIntensity, maxIntensity, lanternFuel.FuelPercentage)
+                : 0f;
 
             enemyHandler.SetLanternOn(lanternIsOn);
             enemyHandler.HandleLanternInput(lanternIsOn);
@@ -60,7 +67,29 @@ public class LanternController : MonoBehaviour
             );
         }
 
-        float finalIntensity = targetIntensity * lanternFlicker.CurrentMultiplier;
+        // Update refuel multiplier.
+        if (refuelTimer > 0f)
+        {
+            refuelTimer -= Time.deltaTime;
+
+            float progress = Mathf.Clamp01(refuelTimer / refuelDuration);
+
+            refuelMultiplier = Mathf.Lerp(
+                1f,
+                refuelBoostMultiplier,
+                progress
+            );
+        }
+        else
+        {
+            refuelMultiplier = 1f;
+        }
+
+        // Combine all brightness multipliers.
+        float finalIntensity =
+            targetIntensity *
+            lanternFlicker.CurrentMultiplier *
+            refuelMultiplier;
 
         lanternLight.intensity = Mathf.Lerp(
             lanternLight.intensity,
@@ -90,6 +119,15 @@ public class LanternController : MonoBehaviour
         }
     }
 
+    public void TriggerRefuelEffect()
+    {
+        if (!lanternIsOn || refuelDuration <= 0f)
+            return;
+
+        refuelTimer = refuelDuration;
+        refuelMultiplier = refuelBoostMultiplier;
+    }
+
     void UpdateFlickerLevel()
     {
         float fuelPercentage = lanternFuel.FuelPercentage;
@@ -107,5 +145,10 @@ public class LanternController : MonoBehaviour
             currentFlickerLevel = newLevel;
             lanternFlicker.SetFlickerLevel(newLevel);
         }
+    }
+
+    public void TriggerJumpscareFlicker()
+    {
+        lanternFlicker.TriggerJumpscareFlicker();
     }
 }

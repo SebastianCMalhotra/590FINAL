@@ -136,7 +136,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &50060364
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2946,10 +2946,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::terraingen
   width: 500
   height: 500
-  depth: 5
+  resolution: 1025
   scale: 20
   offsetX: 100
   offsetY: 100
+  radius: 200
+  dropDepth: 500
+  hillHeight: 20
+  topLayer: {fileID: 0}
+  cliffLayer: {fileID: 0}
+  floorLayer: {fileID: 0}
+  cliffWidth: 15
+  cliffBlend: 5
 --- !u!154 &2045127020
 TerrainCollider:
   m_ObjectHideFlags: 0

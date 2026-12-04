@@ -50,6 +50,7 @@ public class EnemyHandler : MonoBehaviour
         current_enemy.GetComponent<LightSphereMovement>().player = PlayerPosition;
         IndividualSetLanternOn(current_enemy);
         IndividualHandleLanternInput(current_enemy);
+        current_enemy.ActivateEnemy(GameMaster.Instance.AggressionLevel);
     }
 
     public Vector3 FindGoodLocation()

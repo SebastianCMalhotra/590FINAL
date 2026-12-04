@@ -2,6 +2,7 @@
 using Oculus.Interaction.Samples;
 using UnityEngine;
 using System.Collections;
+using System.Runtime.InteropServices.WindowsRuntime;
 
 public class EnemyGroupController : MonoBehaviour
 {
@@ -79,15 +80,31 @@ public class EnemyGroupController : MonoBehaviour
     [SerializeField] private float successDisappearDelay = 1f;
 
     public bool MarkedForDestruction = false;
+    public bool EnemyActivated = false;
+
     private void Start()
     {
-        GeneratePattern();
+        // took it out aren't I a stinker >:P
+        // GeneratePattern();
+        // UpdateLightVisibility();
+        // angerInterval = totalInactivityDuration / 3f;
+        // EnemyActivated = true;
+    }
+
+    // useless
+    public void ActivateEnemy(int aggressionLevel)
+    {
+        GeneratePatternWithAgression(aggressionLevel);
         UpdateLightVisibility();
         angerInterval = totalInactivityDuration / 3f;
+        EnemyActivated = true;
     }
 
     private void Update()
     {
+
+        if (!EnemyActivated) {return;}
+
         switch (currentState)
         {
             case EnemyState.Unobserved:
@@ -281,6 +298,37 @@ public class EnemyGroupController : MonoBehaviour
             minimumPulses,
             maximumPulses + 1
         );
+
+        generatedFlashes = new float[pulseCount];
+        generatedPauses = new float[pulseCount];
+
+        for (int i = 0; i < pulseCount; i++)
+        {
+            bool isLong = Random.value < longFlashChance;
+
+            generatedFlashes[i] = isLong
+                ? longFlashDuration
+                : shortFlashDuration;
+
+            generatedPauses[i] = Random.Range(
+                minimumPause,
+                maximumPause
+            );
+        }
+
+        foreach (EnemyLightVisual light in lights)
+        {
+            light.SetPattern(generatedFlashes, generatedPauses);
+        }
+
+        Debug.Log(
+            gameObject.name + " generated " + pulseCount + " pulses."
+        );
+    }
+
+    public void GeneratePatternWithAgression(int aggressionLevel)
+    {
+        int pulseCount = Random.Range(minimumPulses, minimumPulses + aggressionLevel + 1);
 
         generatedFlashes = new float[pulseCount];
         generatedPauses = new float[pulseCount];

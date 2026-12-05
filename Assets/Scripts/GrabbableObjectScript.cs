@@ -1,4 +1,5 @@
 using System;
+using Meta.XR.MRUtilityKit.SceneDecorator;
 using UnityEngine;
 
 public class GrabbableObjectScript : MonoBehaviour
@@ -26,12 +27,28 @@ public class GrabbableObjectScript : MonoBehaviour
     public void ObjectPointedOff() {IsPointedAt = false;}
 
 
-    public Material GrabbableMaterial;
+    public MeshRenderer targetRenderer;
+    public Material instanceMaterial;
 
-    void Start() {}
+    void Start()
+    {
+        // Fallback if not assigned in the Inspector
+        if (targetRenderer == null)
+        {
+            targetRenderer = GetComponentInChildren<MeshRenderer>();
+        }
+
+        if (targetRenderer != null)
+        {
+            Material[] mats = targetRenderer.materials;
+            instanceMaterial = mats[1];
+            // NOTE TO SELF THIS MIGHT DESTORY EVERYTHING, REMEMBER THIS LINE.
+        }
+    }
 
     void Update()
     {
+        if (instanceMaterial == null) {return;}
         UpdateColor();
         UpdateOutline();
     }
@@ -42,7 +59,7 @@ public class GrabbableObjectScript : MonoBehaviour
         ElapsedColorTime = Mathf.Clamp(ElapsedColorTime, 0f, ColorTransitionDuration);
         float t = ElapsedColorTime / ColorTransitionDuration;
         t = Mathf.SmoothStep(0f, 1f, t);
-        GrabbableMaterial.SetColor("_OutlineColor", Color.Lerp(CanGrabColor, IsGrabbedColor, t));
+        instanceMaterial.SetColor("_OutlineColor", Color.Lerp(CanGrabColor, IsGrabbedColor, t));
     }
 
     private void UpdateOutline()
@@ -51,7 +68,7 @@ public class GrabbableObjectScript : MonoBehaviour
         ElapsedOutlineTime = Mathf.Clamp(ElapsedOutlineTime, 0f, OutlineTransitionDuration);
         float t = ElapsedOutlineTime / OutlineTransitionDuration;
         t = Mathf.SmoothStep(0f, 1f, t);
-        GrabbableMaterial.SetFloat("_OutlineSize", Mathf.Lerp(0.99f, OutlineThickness, t));
+        instanceMaterial.SetFloat("_OutlineSize", Mathf.Lerp(0.99f, OutlineThickness, t));
     }
 
 }

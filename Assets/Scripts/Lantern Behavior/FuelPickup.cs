@@ -5,18 +5,18 @@ using Oculus.Interaction;
 [RequireComponent(typeof(Rigidbody))]
 public class FuelPickup : MonoBehaviour
 {
-    [SerializeField] private LanternController lanternController;
+    [SerializeField] public LanternController lanternController;
 
     [Header("Fuel")]
     [SerializeField] private float refillAmount = 25f;
-    [SerializeField] private LanternFuel lanternFuel;
+    [SerializeField] public LanternFuel lanternFuel;
 
     [Header("Lifetime")]
     [SerializeField] private float droppedLifetime = 30f;
 
     [Header("Interaction")]
     [SerializeField] private InteractableUnityEventWrapper grabEvents;
-    [SerializeField] private Collider lanternRefuelTrigger;
+    [SerializeField] public Collider lanternRefuelTrigger;
 
 
     

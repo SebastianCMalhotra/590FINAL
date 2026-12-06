@@ -1,10 +1,11 @@
 using Unity.VisualScripting;
+using Unity.VisualScripting.FullSerializer.Internal;
 using UnityEngine;
 
 public class FuelManager : MonoBehaviour
 {
-    [Range(1, 20)]
-    public int SpawnFuelAmount = 15;
+    [Range(50, 100)]
+    public int SpawnFuelAmount = 75;
 
     public Transform treePlacer;
 
@@ -15,21 +16,29 @@ public class FuelManager : MonoBehaviour
     public LanternFuel lanternFuel;
     public Collider refuelCollider;
 
-    private bool canStart = false;
-    private bool hasRunAtStart = false;
+    private bool fuelSpawned = false;
+    private int frames = 0;
 
     void Start() {}
 
     void Update()
     {
-        if (hasRunAtStart) {return;}
+        if (fuelSpawned) {return;}
+        frames++;
+        if (frames > 100)
+        {
+            fuelSpawned = true;
+            SpawnInitalFuel();
+            fuelSpawned = true;
+        }
+    }
 
-        if (treePlacer.childCount >= treePlacer.GetComponent<TreePlacer>().count) {canStart=true;}
-
-        if (!canStart) {return;}
-
-        for (int i=0; i<SpawnFuelAmount; i++) {SpawnFuel();}
-        hasRunAtStart = true;
+    private void SpawnInitalFuel()
+    {
+        for (int i=0; i < SpawnFuelAmount; i++)
+        {
+            SpawnFuel();
+        }
     }
 
     public void SpawnFuel()
@@ -57,7 +66,8 @@ public class FuelManager : MonoBehaviour
         Transform tree = GetRandomTree();
         if (tree == null) {return Vector3.zero;}
         Transform sapPosition = tree.Find("TreeSapSpawnPoint");
-        return sapPosition.transform.position;
+        if (sapPosition == null) {return Vector3.zero;}
+        return sapPosition.transform.position + new Vector3(0.15f, 0, 0);
     }
 
     private Transform GetRandomTree()

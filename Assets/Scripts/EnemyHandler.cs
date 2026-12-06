@@ -10,6 +10,12 @@ public class EnemyHandler : MonoBehaviour
     public int MaxLights = 1;
     [UnityEngine.Range(15, 30)]
     public float DistanceFromPlayer = 20;
+    
+    [UnityEngine.Range(5, 10)]
+    public float EnemySpawnHeight = 5;
+
+    [UnityEngine.Range(0, 5)]
+    public float EnemySpawnHeightVariation = 0;
 
 
     [Header("Enemy Groups")]
@@ -56,9 +62,9 @@ public class EnemyHandler : MonoBehaviour
     public Vector3 FindGoodLocation()
     {
 
+        float randomHeight = EnemySpawnHeight + Random.Range(-EnemySpawnHeightVariation, EnemySpawnHeightVariation);
         float randomRadian = UnityEngine.Random.Range(0, 2 * Mathf.PI);
-
-        Vector3 testingPosition = new Vector3(DistanceFromPlayer * Mathf.Cos(randomRadian), 5, DistanceFromPlayer * Mathf.Sin(randomRadian)) + new Vector3(PlayerPosition.transform.position.x, 0, PlayerPosition.transform.position.z);
+        Vector3 testingPosition = new Vector3(DistanceFromPlayer * Mathf.Cos(randomRadian), randomHeight, DistanceFromPlayer * Mathf.Sin(randomRadian)) + new Vector3(PlayerPosition.transform.position.x, 0, PlayerPosition.transform.position.z);
 
         foreach (EnemyGroupController enemy in enemyGroups)
         {

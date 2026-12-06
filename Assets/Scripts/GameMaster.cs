@@ -2,6 +2,7 @@ using UnityEngine;
 using System.Collections;
 using System.Threading;
 using Unity.VisualScripting;
+using System.Runtime.CompilerServices;
 
 public class GameMaster : MonoBehaviour
 {
@@ -19,7 +20,8 @@ public class GameMaster : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    public int PlayerInitialHealth= 5;
+    // public int PlayerInitialHealth= 5;
+    // Health is now kept track of inside PlayerHealth.cs
     [SerializeField] private int PlayerCurrentHealth = 0;
     public int InitialTimeLeft = 315;
     [SerializeField] private int CurrentTimeLeft = 0;
@@ -31,9 +33,11 @@ public class GameMaster : MonoBehaviour
     public int AggressionLevel = 0;
     [SerializeField] private int TimeLeftUntilEnemySpawn = 15;
 
-    public EnemyHandler enemyHandler;
+    [SerializeField]  public EnemyHandler enemyHandler;
 
     [SerializeField] private LanternController lanternController;
+
+    [SerializeField] private EndingScreen endingScreen;
 
     private bool GameBeaten = false;
     private Coroutine timerCoroutine; // acts as our timer that goes every second
@@ -129,13 +133,13 @@ public class GameMaster : MonoBehaviour
     // code that runs when the player takes damage
     public void PlayerTakeDamage()
     {
-        PlayerCurrentHealth--;
+        // PlayerCurrentHealth--;
         lanternController.TriggerJumpscareFlicker();
-        if (PlayerCurrentHealth <= 0)
-        {
-            EndGame();
-            LossScenario();
-        }
+        //if (PlayerCurrentHealth <= 0)
+        //{
+        //    EndGame();
+        //    LossScenario();
+        //}
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -149,26 +153,51 @@ public class GameMaster : MonoBehaviour
     /// </summary>
     void OnGameStart()
     {
-        PlayerCurrentHealth = PlayerInitialHealth;
+        //PlayerCurrentHealth = PlayerInitialHealth;
         CurrentTimeLeft = InitialTimeLeft;
         PlayerCurrentLanternFuel = PlayerInitialLanternFuel;
         PlayerColdnessLevel = 0.0f;
         timerCoroutine = StartCoroutine(OneSecondLoop());
     }
 
-    void EndGame()
+    public void EndGame(int scneario)
     {
-        // code here that runs when the game is over
+        switch (scneario)
+        {
+            case 1:
+                WinScenario();
+                break;
+            case 2:
+                FrozenDeathScenario();
+                break;
+            case 3:
+                EntityDeathScenario();
+                break;
+        }
     }
+
 
     void WinScenario()
     {
-        // code here runs once when you win the game
+        endingScreen.ShowEnding(
+            "SURVIVED",
+            "Survived to see another day."
+        );
     }
 
-    void LossScenario()
+    void FrozenDeathScenario()
     {
-        // code here runs once when you lose the game
+        endingScreen.ShowEnding(
+            "FROZE TO DEATH",
+            "Keep the lantern lit to stay warm."
+        );
     }
 
+    void EntityDeathScenario()
+    {
+        endingScreen.ShowEnding(
+            "THEY FOUND YOU!",
+            "Pretend to be one of them to stay hidden."
+        );
+    }
 }

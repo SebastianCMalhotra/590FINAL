@@ -29,6 +29,8 @@ public class LanternController : MonoBehaviour
     [SerializeField] private float refuelBoostMultiplier = 2f;
     [SerializeField] private float refuelDuration = 1.5f;
 
+    [Header("Jumpscare Penalty")]
+    [SerializeField] private float jumpscareFuelPenalty = 20f;
     private float refuelTimer;
     private float refuelMultiplier = 1f;
 
@@ -150,5 +152,6 @@ public class LanternController : MonoBehaviour
     public void TriggerJumpscareFlicker()
     {
         lanternFlicker.TriggerJumpscareFlicker();
+        lanternFuel.ConsumeFuel(jumpscareFuelPenalty);
     }
 }

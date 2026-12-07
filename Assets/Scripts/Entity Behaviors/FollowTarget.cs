@@ -64,7 +64,6 @@ public class LightSphereMovement : MonoBehaviour
         // Player is too far: follow
         else if (distance > maximumDistance)
         {
-            Debug.Log("IT'S TOO FAR");
             Vector3 direction = -offset.normalized;
             Vector3 targetPosition = player.position - direction * maximumDistance;
             targetPosition.y = transform.position.y;

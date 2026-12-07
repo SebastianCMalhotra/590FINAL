@@ -1,0 +1,10 @@
+# ninja log v5
+64	2984	8183593376230811	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	323d5d4bb9c15800
+36	2999	8183593376340849	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	385c0e79f17bd6ed
+1	3004	8183593376466058	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	89e9c712d527c210
+80	3015	8183593376596049	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	aa2f2c6b188d3d44
+13	3061	8183593377081447	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	ddadf5f2f7c27eb8
+100	3235	8183593378843092	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	53a33f2a07242161
+49	3346	8183593379943040	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	31f0c495252feb4c
+25	3447	8183593380942588	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	b909f73cac12a6d4
+3447	3653	8183593383050640	C:/Users/grant/Documents/Unity Projects/Quiver in the Dark/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/5t1xm586/obj/arm64-v8a/libgame.so	6b10b539e9f08ae7

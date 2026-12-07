@@ -1,5 +1,7 @@
 
+using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem.Processors;
 
 public class PlayerHealth : MonoBehaviour
 {
@@ -15,12 +17,18 @@ public class PlayerHealth : MonoBehaviour
 
     [Header("References")]
     [SerializeField] private LanternController lanternController;
+
+    public bool isDead = false;
     void Start()
     {
         freezeGraceTimer = freezeGrace;
     }
     void Update()
     {
+        if (isDead)
+        {
+            return;
+        }
         if (lanternController.lanternIsOn)
         {
             // Reset grace period while lantern is on.
@@ -43,7 +51,8 @@ public class PlayerHealth : MonoBehaviour
 
         currentHealth = Mathf.Clamp(currentHealth, 0f, maxHealth);
 
-        if (currentHealth <= 0) {
+        if (currentHealth <= 0f) {
+            isDead = true;
             GameMaster.Instance.EndGame(2);
         }
     }

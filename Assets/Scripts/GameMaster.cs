@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections;
+using Oculus.Interaction.Locomotion;
 using System.Threading;
 using Unity.VisualScripting;
 using System.Runtime.CompilerServices;
@@ -20,15 +21,10 @@ public class GameMaster : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    // public int PlayerInitialHealth= 5;
-    // Health is now kept track of inside PlayerHealth.cs
-    [SerializeField] private int PlayerCurrentHealth = 0;
     public int InitialTimeLeft = 315;
     [SerializeField] private int CurrentTimeLeft = 0;
-    public float PlayerInitialLanternFuel = 10.0f;
-    private float PlayerCurrentLanternFuel = 0.0f;
-    public float PlayerColdnessLevel = 0.0f; // will always start at 0 (not cold)
-    
+    private float timerAccumulator = 0f;
+
     [Range(0, 5)] // these are cool you can control them in the unity inspector so they can only be editted to these values.
     public int AggressionLevel = 0;
     [SerializeField] private int TimeLeftUntilEnemySpawn = 15;
@@ -36,18 +32,86 @@ public class GameMaster : MonoBehaviour
     [SerializeField]  public EnemyHandler enemyHandler;
 
     [SerializeField] private LanternController lanternController;
+    [SerializeField] private PlayerHealth playerHealth;
 
     [SerializeField] private EndingScreen endingScreen;
+    [SerializeField] private FlashbangEffect flashBangScreen;
+    [SerializeField] private FirstPersonLocomotor locomotor;
+    private bool gameEnded = false;
 
-    private bool GameBeaten = false;
-    private Coroutine timerCoroutine; // acts as our timer that goes every second
-    private IEnumerator OneSecondLoop()
+    [Header("Snow Progression")]
+    [SerializeField] private ParticleSystem snowParticleSystem;
+
+    [Range(0.01f, 1f)]
+    [SerializeField] private float snowStartRemainingPercent = 0.381f;
+
+    [Header("Ending")]
+    [SerializeField] private EntityDeathSequence entityDeathSequence;
+    [SerializeField] private float endingDelay = 2f;
+    [SerializeField] private EventAudio eventAudio;
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
     {
-        while (true)
+        OnGameStart();
+    }
+
+    /// <summary>
+    /// This is for the game starting, aka everything here runs when we want the game to actually start
+    /// </summary>
+    void OnGameStart()
+    {
+        //PlayerCurrentHealth = PlayerInitialHealth;
+        CurrentTimeLeft = InitialTimeLeft;
+        if (snowParticleSystem != null)
         {
-            yield return new WaitForSeconds(1f);
+            snowParticleSystem.Clear();
+
+            var emission = snowParticleSystem.emission;
+            emission.rateOverTimeMultiplier = 0f;
+
+            snowParticleSystem.Play();
+        }
+        timerAccumulator = 0f;
+    }
+
+    void Update()
+    {
+        if (gameEnded) return;
+
+        timerAccumulator += Time.deltaTime;
+
+        while (timerAccumulator >= 1f)
+        {
+            timerAccumulator -= 1f;
             OnOneSecond();
         }
+
+        UpdateSnowIntensity();
+    }
+
+    private void UpdateSnowIntensity()
+    {
+        if (InitialTimeLeft <= 0)
+            return;
+
+        // Percentage of game time remaining (0 to 1)
+        float remainingPercent =
+            (float)CurrentTimeLeft / InitialTimeLeft;
+
+        // Snow hasn't started yet
+        if (remainingPercent > snowStartRemainingPercent)
+            return;
+
+        // Calculate intensity from 0 to 1
+        float intensity =
+            (snowStartRemainingPercent - remainingPercent)
+            / snowStartRemainingPercent;
+
+        intensity = Mathf.Clamp01(intensity);
+
+        var emission = snowParticleSystem.emission;
+        emission.rateOverTimeMultiplier = intensity;
     }
 
     private void OnOneSecond()
@@ -66,18 +130,8 @@ public class GameMaster : MonoBehaviour
             Debug.Log("enemy spawned and now time left is: " + TimeLeftUntilEnemySpawn);
         }
         if (CurrentTimeLeft <= 0) 
-        { 
-            GameBeaten = true;
-            WinScenario();
-            StopTimer();
-        }
-    }
-    private void StopTimer()
-    {
-        if (timerCoroutine != null)
         {
-            StopCoroutine(timerCoroutine);
-            timerCoroutine = null;
+            EndGame(1);
         }
     }
 
@@ -135,6 +189,7 @@ public class GameMaster : MonoBehaviour
     {
         // PlayerCurrentHealth--;
         lanternController.TriggerJumpscareFlicker();
+        flashBangScreen.TriggerFlash();
         //if (PlayerCurrentHealth <= 0)
         //{
         //    EndGame();
@@ -142,36 +197,32 @@ public class GameMaster : MonoBehaviour
         //}
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        OnGameStart();
-    }
 
-    /// <summary>
-    /// This is for the game starting, aka everything here runs when we want the game to actually start
-    /// </summary>
-    void OnGameStart()
-    {
-        //PlayerCurrentHealth = PlayerInitialHealth;
-        CurrentTimeLeft = InitialTimeLeft;
-        PlayerCurrentLanternFuel = PlayerInitialLanternFuel;
-        PlayerColdnessLevel = 0.0f;
-        timerCoroutine = StartCoroutine(OneSecondLoop());
-    }
 
-    public void EndGame(int scneario)
+    public void EndGame(int scenario)
     {
-        switch (scneario)
+        if (gameEnded)
+            return;
+
+        print("Ending Called");
+
+        enemyHandler.RemoveAll();
+        gameEnded = true;
+        locomotor.DisableMovement();
+        playerHealth.isDead = true;
+
+        switch (scenario)
         {
             case 1:
                 WinScenario();
                 break;
+
             case 2:
                 FrozenDeathScenario();
                 break;
+
             case 3:
-                EntityDeathScenario();
+                StartCoroutine(EntityDeathScenario());
                 break;
         }
     }
@@ -187,14 +238,23 @@ public class GameMaster : MonoBehaviour
 
     void FrozenDeathScenario()
     {
+        print("Frozen to death");
         endingScreen.ShowEnding(
             "FROZE TO DEATH",
             "Keep the lantern lit to stay warm."
         );
     }
 
-    void EntityDeathScenario()
+    IEnumerator EntityDeathScenario()
     {
+        // Play the special death sequence.
+        eventAudio.PlayEntityDeathEnding();
+        yield return StartCoroutine(entityDeathSequence.PlaySequence());
+
+        // Give the scene a moment after the lights finish spawning.
+        yield return new WaitForSeconds(endingDelay);
+
+        // Show the normal ending screen.
         endingScreen.ShowEnding(
             "THEY FOUND YOU!",
             "Pretend to be one of them to stay hidden."

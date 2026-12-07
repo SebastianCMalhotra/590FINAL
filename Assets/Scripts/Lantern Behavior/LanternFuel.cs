@@ -31,4 +31,9 @@ public class LanternFuel : MonoBehaviour
     {
         ConsumeFuel(consumptionRate * deltaTime);
     }
+
+    public float GetFuel()
+    {
+        return currentFuel;
+    }
 }

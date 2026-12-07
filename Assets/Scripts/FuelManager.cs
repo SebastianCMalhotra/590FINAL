@@ -1,15 +1,13 @@
-using Unity.VisualScripting;
-using Unity.VisualScripting.FullSerializer.Internal;
+
 using UnityEngine;
 
 public class FuelManager : MonoBehaviour
 {
-    [Range(50, 100)]
-    public int SpawnFuelAmount = 75;
+    [Range(0f, 1f)]
+    public float SpawnFuelPercentage = 0.5f;
 
     public Transform treePlacer;
 
-    
     [SerializeField] private FuelPickup fuelPickupPrefab;
 
     public LanternController lanternController;
@@ -18,65 +16,53 @@ public class FuelManager : MonoBehaviour
 
     private bool fuelSpawned = false;
     private int frames = 0;
+    private int fuelGenerated = 0;
 
-    void Start() {}
+    //void Update()
+    //{
+    //    if (fuelSpawned) { return; }
 
-    void Update()
+    //    frames++;
+
+    //    if (frames > 100)
+    //    {
+    //        fuelSpawned = true;
+    //        SpawnInitialFuel();
+    //    }
+    //}
+
+    public void SpawnInitialFuel()
     {
-        if (fuelSpawned) {return;}
-        frames++;
-        if (frames > 100)
+        if (fuelSpawned) return;
+
+        fuelSpawned = true;
+
+        if (treePlacer == null) return;
+
+        for (int i = 0; i < treePlacer.childCount; i++)
         {
-            fuelSpawned = true;
-            SpawnInitalFuel();
-            fuelSpawned = true;
-        }
-    }
+            if (Random.value > SpawnFuelPercentage)
+                continue;
 
-    private void SpawnInitalFuel()
-    {
-        for (int i=0; i < SpawnFuelAmount; i++)
-        {
-            SpawnFuel();
-        }
-    }
+            Transform tree = treePlacer.GetChild(i);
 
-    public void SpawnFuel()
-    {
-        Vector3 testingPosition = FindFuelSpawn();
-        int attempts = 0;
-        while (testingPosition == Vector3.zero)
-        {
-            testingPosition = FindFuelSpawn();
-            attempts++;
+            Transform sapPosition = tree.Find("TreeSapSpawnPoint");
+            if (sapPosition == null) continue;
 
-            if (attempts > 10) {return;}
+            SpawnFuel(sapPosition.position + new Vector3(0.15f, 0, 0));
         }
 
-        FuelPickup current_fuel = Instantiate(fuelPickupPrefab);
-        current_fuel.transform.position = testingPosition;
-        current_fuel.GetComponent<FuelPickup>().lanternController = lanternController;
-        current_fuel.GetComponent<FuelPickup>().lanternFuel = lanternFuel;
-        current_fuel.GetComponent<FuelPickup>().lanternRefuelTrigger = refuelCollider;
+        print("Successfully placed " + fuelGenerated + "fuel");
     }
 
-
-    private Vector3 FindFuelSpawn()
+    private void SpawnFuel(Vector3 position)
     {
-        Transform tree = GetRandomTree();
-        if (tree == null) {return Vector3.zero;}
-        Transform sapPosition = tree.Find("TreeSapSpawnPoint");
-        if (sapPosition == null) {return Vector3.zero;}
-        return sapPosition.transform.position + new Vector3(0.15f, 0, 0);
+        FuelPickup currentFuel = Instantiate(fuelPickupPrefab);
+
+        currentFuel.transform.position = position;
+        currentFuel.lanternController = lanternController;
+        currentFuel.lanternFuel = lanternFuel;
+        currentFuel.lanternRefuelTrigger = refuelCollider;
+        fuelGenerated += 1;
     }
-
-    private Transform GetRandomTree()
-    {
-        if (treePlacer == null) {return null;}
-
-        int randomIndex = Random.Range(0, treePlacer.childCount);
-        return treePlacer.GetChild(randomIndex);
-
-    }
-
 }

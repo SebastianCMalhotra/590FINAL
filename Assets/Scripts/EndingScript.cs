@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -12,6 +13,9 @@ public class EndingScreen : MonoBehaviour
 
     [Header("Fade")]
     [SerializeField] private float fadeDuration = 2f;
+    [SerializeField] private float textDelay = 0.5f;
+    [SerializeField] private float subTextDelay = 0.75f;
+    [SerializeField] private float textFadeDuration = 0.5f;
 
     private bool isEnding = false;
 
@@ -43,17 +47,47 @@ public class EndingScreen : MonoBehaviour
     {
         float timer = 0f;
 
+        // Fade background to black
         while (timer < fadeDuration)
         {
             timer += Time.deltaTime;
 
             float alpha = Mathf.Clamp01(timer / fadeDuration);
-            SetAlpha(alpha);
+            SetImageAlpha(blackBackground, alpha);
 
             yield return null;
         }
 
-        SetAlpha(1f);
+        SetImageAlpha(blackBackground, 1f);
+
+        // Wait after screen is fully black
+        yield return new WaitForSeconds(textDelay);
+
+        // Fade in main text
+        yield return StartCoroutine(FadeText(mainText));
+
+        // Wait before showing subtitle
+        yield return new WaitForSeconds(subTextDelay);
+
+        // Fade in sub text
+        yield return StartCoroutine(FadeText(subText));
+    }
+
+    IEnumerator FadeText(TMP_Text text)
+    {
+        float timer = 0f;
+
+        while (timer < textFadeDuration)
+        {
+            timer += Time.deltaTime;
+
+            float alpha = Mathf.Clamp01(timer / textFadeDuration);
+            SetTextAlpha(text, alpha);
+
+            yield return null;
+        }
+
+        SetTextAlpha(text, 1f);
     }
 
     void SetAlpha(float alpha)

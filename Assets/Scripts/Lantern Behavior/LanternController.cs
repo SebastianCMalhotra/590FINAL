@@ -153,5 +153,9 @@ public class LanternController : MonoBehaviour
     {
         lanternFlicker.TriggerJumpscareFlicker();
         lanternFuel.ConsumeFuel(jumpscareFuelPenalty);
+        if (lanternFuel.GetFuel() <= 0)
+        {
+            GameMaster.Instance.EndGame(3);
+        }
     }
 }

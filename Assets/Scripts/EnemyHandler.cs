@@ -25,16 +25,18 @@ public class EnemyHandler : MonoBehaviour
 
     private bool lanternIsOn;
 
+    private bool isDisabled = false;
     void Start() {}
 
     void FixedUpdate() // hopefully it doesn't get called every frame, but like, every couple of seconds please GOD don't break something
     {
+        if (isDisabled) return;
         RemoveEnemies();
     }
 
     public void SpawnEnemy()
     {
-
+        if (isDisabled) return;
         if (enemyGroups.Count >= MaxLights) {return;}
 
         Vector3 testingPos = FindGoodLocation();
@@ -131,5 +133,34 @@ public class EnemyHandler : MonoBehaviour
         {
             enemy.HandleLanternInput(PlayerLantern.lanternIsOn);
         }
+    }
+
+    public void DisableAll()
+    {
+        if (isDisabled)
+            return;
+
+        isDisabled = true;
+
+        // Disable all existing enemies
+        foreach (EnemyGroupController enemy in enemyGroups)
+        {
+            if (enemy != null)
+                enemy.Disable();
+        }
+
+        // Stop this handler from doing anything else
+        enabled = false;
+    }
+
+    public void RemoveAll()
+    {
+        foreach (EnemyGroupController enemy in enemyGroups)
+        {
+            if (enemy != null)
+                Destroy(enemy.gameObject);
+        }
+
+        enemyGroups.Clear();
     }
 }

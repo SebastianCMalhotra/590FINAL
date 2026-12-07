@@ -12,7 +12,8 @@ public class EnemyGroupController : MonoBehaviour
         Observed,
         Active,
         Success,
-        Failure
+        Failure,
+        Disabled
     }
 
     [Header("Activation")]
@@ -82,6 +83,7 @@ public class EnemyGroupController : MonoBehaviour
     public bool MarkedForDestruction = false;
     public bool EnemyActivated = false;
 
+    [SerializeField] private EnemyAudio enemyAudio;
     private void Start()
     {
         // took it out aren't I a stinker >:P
@@ -94,10 +96,13 @@ public class EnemyGroupController : MonoBehaviour
     // useless
     public void ActivateEnemy(int aggressionLevel)
     {
+        if (currentState == EnemyState.Disabled)
+            return;
         GeneratePatternWithAgression(aggressionLevel);
         UpdateLightVisibility();
         angerInterval = totalInactivityDuration / 3f;
         EnemyActivated = true;
+        enemyAudio.PlaySpawnSound();
     }
 
     private void Update()
@@ -108,7 +113,11 @@ public class EnemyGroupController : MonoBehaviour
         switch (currentState)
         {
             case EnemyState.Unobserved:
-                inactivityTimer += Time.deltaTime;
+                if (lanternIsOn)
+                {
+                    inactivityTimer += Time.deltaTime;
+                }
+                    
 
                 if (angerInterval > 0f &&
                     inactivityTimer >= angerInterval * (anger + 1))
@@ -134,6 +143,46 @@ public class EnemyGroupController : MonoBehaviour
 
             case EnemyState.Active:
                 // Active-state behavior is handled by lantern input.
+                break;
+
+            case EnemyState.Disabled:
+
+                activationTimer = 0f;
+                inactivityTimer = 0f;
+
+                ResetRecording();
+
+                // Turn off all enemy lights.
+                foreach (EnemyLightVisual light in lights)
+                {
+                    if (light != null)
+                    {
+                        light.SetActive(false);
+                        light.SetObserved(false);
+                        light.SetBrightness(0f);
+                        light.SetVisible(false);
+                    }
+                }
+
+                // Disable anger rotation.
+                if (angerRotation != null)
+                    angerRotation.SetEnabled(false);
+
+                // Disable failure spotlight.
+                if (failureSpotlight != null)
+                {
+                    failureSpotlight.intensity = 0f;
+                    failureSpotlight.enabled = false;
+                }
+
+                // Stop enemy movement.
+                LightSphereMovement movement = GetComponent<LightSphereMovement>();
+
+                if (movement != null)
+                    movement.enabled = false;
+
+                Debug.Log("ENEMY DISABLED: " + gameObject.name);
+
                 break;
         }
     }
@@ -179,6 +228,10 @@ public class EnemyGroupController : MonoBehaviour
 
     private void ChangeState(EnemyState newState)
     {
+        if (currentState == EnemyState.Disabled &&
+    newState != EnemyState.Disabled)
+            return;
+
         if (currentState == newState)
             return;
 
@@ -478,6 +531,9 @@ public class EnemyGroupController : MonoBehaviour
         }
 
         float elapsed = 0f;
+        bool damageApplied = false;
+
+        GameMaster.Instance.PlayerTakeDamage();
 
         while (elapsed < failureFlashDuration)
         {
@@ -487,7 +543,11 @@ public class EnemyGroupController : MonoBehaviour
 
             // Shared flash curve: rises to maximum, then falls to zero.
             float flashAmount = Mathf.Sin(progress * Mathf.PI);
-
+            //if (!damageApplied && progress >= 0.4f)
+            //{
+            //    damageApplied = true;
+            //    GameMaster.Instance.PlayerTakeDamage();
+            //}
             float sphereBrightness =
                 sphereFlashPeakBrightness * flashAmount;
 
@@ -523,8 +583,24 @@ public class EnemyGroupController : MonoBehaviour
             failureSpotlight.enabled = false;
         }
 
-        GameMaster.Instance.PlayerTakeDamage();
+        //GameMaster.Instance.PlayerTakeDamage();
 
         Destroy(gameObject);
+    }
+
+    public void Disable()
+    {
+        if (currentState == EnemyState.Disabled)
+            return;
+
+        // Stop all ongoing coroutines (success/failure sequences).
+        StopAllCoroutines();
+
+        // Stop all enemy logic.
+        EnemyActivated = false;
+        ResetRecording();
+
+        // Transition to disabled state.
+        ChangeState(EnemyState.Disabled);
     }
 }

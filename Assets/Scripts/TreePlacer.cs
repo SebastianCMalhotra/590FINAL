@@ -9,6 +9,7 @@ public class TreePlacer : MonoBehaviour
     public Vector2 scaleRange = new Vector2(0.8f, 1.3f);
     public LayerMask groundMask = ~0;
     public bool alignToNormal = false;
+    public FuelManager fuelManager;
 
     [Header("Buffer Zone")]
     public Transform player;
@@ -50,6 +51,11 @@ public class TreePlacer : MonoBehaviour
             var tree = Instantiate(prefab, hit.point, rot, transform);
             tree.transform.localScale *= Random.Range(scaleRange.x, scaleRange.y);
             placed++;
+        }
+
+        if (Application.isPlaying && fuelManager != null)
+        {
+            fuelManager.SpawnInitialFuel();
         }
     }
 

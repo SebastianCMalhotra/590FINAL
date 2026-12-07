@@ -24,6 +24,7 @@ public class GameMaster : MonoBehaviour
     public int InitialTimeLeft = 315;
     [SerializeField] private int CurrentTimeLeft = 0;
     private float timerAccumulator = 0f;
+    [SerializeField] private Wristwatch watch;
 
     [Range(0, 5)] // these are cool you can control them in the unity inspector so they can only be editted to these values.
     public int AggressionLevel = 0;
@@ -49,6 +50,7 @@ public class GameMaster : MonoBehaviour
     [SerializeField] private EntityDeathSequence entityDeathSequence;
     [SerializeField] private float endingDelay = 2f;
     [SerializeField] private EventAudio eventAudio;
+    
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -119,6 +121,7 @@ public class GameMaster : MonoBehaviour
         
         CurrentTimeLeft--;
         TimeLeftUntilEnemySpawn--;
+        watch.UpdateTimer(CurrentTimeLeft);
         if (CurrentTimeLeft != 0 && CurrentTimeLeft % 60 == 0)
         {
             SetAggressionLevel(); // decomment this if you want to set custom aggression levels!
@@ -132,7 +135,7 @@ public class GameMaster : MonoBehaviour
         if (CurrentTimeLeft <= 0) 
         {
             EndGame(1);
-        }
+        } 
     }
 
     private void OnSpawnInterval()

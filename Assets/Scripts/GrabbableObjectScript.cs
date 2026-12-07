@@ -68,7 +68,7 @@ public class GrabbableObjectScript : MonoBehaviour
         ElapsedOutlineTime = Mathf.Clamp(ElapsedOutlineTime, 0f, OutlineTransitionDuration);
         float t = ElapsedOutlineTime / OutlineTransitionDuration;
         t = Mathf.SmoothStep(0f, 1f, t);
-        instanceMaterial.SetFloat("_OutlineSize", Mathf.Lerp(0.99f, OutlineThickness, t));
+        instanceMaterial.SetFloat("_OutlineSize", Mathf.Lerp(0f, OutlineThickness, t));
     }
 
 }

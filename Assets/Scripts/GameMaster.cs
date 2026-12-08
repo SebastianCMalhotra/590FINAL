@@ -119,13 +119,13 @@ public class GameMaster : MonoBehaviour
 
         // Calculate intensity from 0 to 1
         float intensity =
-            (snowStartRemainingPercent - remainingPercent)
-            / snowStartRemainingPercent;
+            ((snowStartRemainingPercent - remainingPercent)
+            / snowStartRemainingPercent) * 100f;
 
-        intensity = Mathf.Clamp01(intensity);
+        intensity = Mathf.Clamp(intensity, 0f, 100f);
 
         var emission = snowParticleSystem.emission;
-        emission.rateOverTimeMultiplier = intensity;
+        emission.rateOverTime = intensity;
     }
 
     private void OnOneSecond()

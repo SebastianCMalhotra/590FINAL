@@ -198,7 +198,7 @@ MonoBehaviour:
   longFlashDuration: 0.7
   minimumPause: 0.2
   maximumPause: 0.8
-  timingTolerance: 0.45
+  timingTolerance: 0.35
   failureSpotlight: {fileID: 6380763446792346863}
   failureFlashDuration: 0.8
   sphereFlashPeakBrightness: 30
@@ -247,7 +247,7 @@ AudioSource:
   SpatializePostEffects: 0
   Priority: 128
   DopplerLevel: 1
-  MinDistance: 4.3623986
+  MinDistance: 11.879053
   MaxDistance: 667.3149
   Pan2D: 0
   rolloffMode: 0
@@ -412,9 +412,9 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 4e00005b59430ff439b5064c00d16a1a, type: 3}
   - {fileID: 8300000, guid: 8eea2c5d83ac4164180233c0bb6cc914, type: 3}
   jumpscareSounds:
-  - {fileID: 8300000, guid: 604892847cb474244b36ae93e696d256, type: 3}
-  - {fileID: 8300000, guid: c39b03c2687ad0b4482e2bf50f25e91e, type: 3}
-  - {fileID: 8300000, guid: 8084d4d15a000ce4c9b698b484668e69, type: 3}
+  - {fileID: 8300000, guid: 5ce0590e30b0b8a4382cc3a83a645c83, type: 3}
+  - {fileID: 8300000, guid: 8aa650f3b6a3aa94594f1ac7a94b52bf, type: 3}
+  - {fileID: 8300000, guid: 0448a130ca4e85c40a56f5a80ef7c7c4, type: 3}
 --- !u!1 &5430855832627335847
 GameObject:
   m_ObjectHideFlags: 0

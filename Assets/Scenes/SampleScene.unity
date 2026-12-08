@@ -7536,8 +7536,8 @@ MonoBehaviour:
   PlayerLantern: {fileID: 1720095913}
   MaxLights: 4
   DistanceFromPlayer: 20
-  EnemySpawnHeight: 7
-  EnemySpawnHeightVariation: 2
+  EnemySpawnHeight: 5
+  EnemySpawnHeightVariation: 1
   enemyGroups: []
   enemyPrefab: {fileID: 990029786018886420, guid: 25766e6747bbff64696ffcc7cf98e615, type: 3}
 --- !u!4 &1293584182

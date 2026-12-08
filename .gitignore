@@ -21,3 +21,6 @@
 # OS files
 .DS_Store
 Thumbs.db
+
+# Unity / Mono crash dumps
+mono_crash.*

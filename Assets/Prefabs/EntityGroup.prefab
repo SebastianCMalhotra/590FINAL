@@ -198,7 +198,7 @@ MonoBehaviour:
   longFlashDuration: 0.7
   minimumPause: 0.2
   maximumPause: 0.8
-  timingTolerance: 0.3
+  timingTolerance: 0.45
   failureSpotlight: {fileID: 6380763446792346863}
   failureFlashDuration: 0.8
   sphereFlashPeakBrightness: 30

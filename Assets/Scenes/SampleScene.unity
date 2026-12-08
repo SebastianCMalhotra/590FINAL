@@ -411,8 +411,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 32
-  m_fontSizeBase: 32
+  m_fontSize: 36
+  m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -450,7 +450,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 209.36333, y: 0, z: -208.7617, w: 13.545322}
+  m_margin: {x: 209.36333, y: -1.4523408, z: -208.7617, w: 13.545322}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -710,6 +710,7 @@ GameObject:
   - component: {fileID: 202118694}
   - component: {fileID: 202118693}
   - component: {fileID: 202118692}
+  - component: {fileID: 202118697}
   m_Layer: 0
   m_Name: '[BuildingBlock] Camera Rig'
   m_TagString: Untagged
@@ -882,6 +883,24 @@ Transform:
   - {fileID: 1793877449}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &202118697
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 202118691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 717c7b12474055a4eb06697286503113, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SnapTurnHandler
+  centerEyeAnchor: {fileID: 1552529692}
+  snapAngle: 45
+  snapThreshold: 0.7
+  resetThreshold: 0.25
+  cooldown: 0.2
+  useRightThumbstick: 1
 --- !u!1001 &210748147
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1487,8 +1506,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 12
+  m_fontSizeBase: 12
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -6810,7 +6829,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6cb2817ba93c90b4ba2253c840b7dbf7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  SpawnFuelPercentage: 0.5
+  SpawnFuelPercentage: 0.20035486
   treePlacer: {fileID: 1017254070}
   fuelPickupPrefab: {fileID: 8120696947308156692, guid: 9a5f6b499e9dcd94b94c7f39848d9b61, type: 3}
   lanternController: {fileID: 1720095913}
@@ -7006,7 +7025,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &893118160
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7051,11 +7070,11 @@ MonoBehaviour:
   renderIntervalFrameOffset: 0
   superSample: 0
   layer: 5
-  opacity: 2
+  opacity: 1
   shape: 0
   curveRadius: 1
   overlapMask: 0
-  compositionMode: 1
+  compositionMode: 2
   enable3D: 0
   depthRange: 0.5
   _overlayEnabled: 1
@@ -7135,9 +7154,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 75f50b94ee9b66046963b0f8fee0fc6b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EndingScreen
-  blackBackground: {fileID: 0}
-  mainText: {fileID: 0}
-  subText: {fileID: 0}
+  blackBackground: {fileID: 1364383374}
+  mainText: {fileID: 89439767}
+  subText: {fileID: 404705686}
   fadeDuration: 2
   textDelay: 0.5
   subTextDelay: 0.75
@@ -7376,7 +7395,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   alignToNormal: 0
-  fuelManager: {fileID: 0}
+  fuelManager: {fileID: 770056749}
   player: {fileID: 202118696}
   bufferRadius: 1
 --- !u!4 &1017254070
@@ -7833,11 +7852,11 @@ MonoBehaviour:
   renderIntervalFrameOffset: 0
   superSample: 0
   layer: 5
-  opacity: 2
+  opacity: 1
   shape: 0
   curveRadius: 1
   overlapMask: 0
-  compositionMode: 1
+  compositionMode: 2
   enable3D: 0
   depthRange: 0.5
   _overlayEnabled: 1
@@ -8178,7 +8197,7 @@ MonoBehaviour:
   playerHealth: {fileID: 638688164}
   endingScreen: {fileID: 893118165}
   flashBangScreen: {fileID: 0}
-  locomotor: {fileID: 0}
+  locomotor: {fileID: 1679758177}
   snowParticleSystem: {fileID: 593889462}
   snowStartRemainingPercent: 0.381
   entityDeathSequence: {fileID: 0}
@@ -8209,6 +8228,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2873275160947722341, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
   m_PrefabInstance: {fileID: 210748147}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1679758177 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5801245061754409418, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
+  m_PrefabInstance: {fileID: 210748147}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec6a2955cc1374944a4634c6f312985a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1720095912
 GameObject:
   m_ObjectHideFlags: 0

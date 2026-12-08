@@ -37,7 +37,7 @@ public class Wristwatch : MonoBehaviour
         }
         else
         {
-            timer.text = "0" + hour12.ToString() + ":00" + " AM";
+            timer.text = hour12.ToString() + ":00" + " AM";
         }
 
         if (change == true)

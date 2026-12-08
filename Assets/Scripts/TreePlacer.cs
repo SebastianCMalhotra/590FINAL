@@ -21,7 +21,8 @@ public class TreePlacer : MonoBehaviour
         for (int i = transform.childCount - 1; i >= 0; i--)
         {
             var child = transform.GetChild(i).gameObject;
-            if (Application.isPlaying) Destroy(child);
+            if (child == GameMaster.Instance.gameObject) {continue;}
+            if (Application.isPlaying) {Destroy(child);}
             else DestroyImmediate(child);
         }
 

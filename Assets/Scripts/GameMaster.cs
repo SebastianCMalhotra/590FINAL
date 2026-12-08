@@ -5,6 +5,7 @@ using System.Threading;
 using Unity.VisualScripting;
 using System.Runtime.CompilerServices;
 
+
 public class GameMaster : MonoBehaviour
 {
 
@@ -50,6 +51,11 @@ public class GameMaster : MonoBehaviour
     [SerializeField] private EntityDeathSequence entityDeathSequence;
     [SerializeField] private float endingDelay = 2f;
     [SerializeField] private EventAudio eventAudio;
+
+    [Header("Fall Death")]
+    [SerializeField] private Transform playerTransform;
+    [SerializeField] private float killHeight = -20;
+
     
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -87,6 +93,12 @@ public class GameMaster : MonoBehaviour
         {
             timerAccumulator -= 1f;
             OnOneSecond();
+        }
+
+        if (playerTransform != null && playerTransform.position.y <= killHeight)
+        {
+            EndGame(4);
+            return;
         }
 
         UpdateSnowIntensity();
@@ -227,6 +239,10 @@ public class GameMaster : MonoBehaviour
             case 3:
                 StartCoroutine(EntityDeathScenario());
                 break;
+
+            case 4:
+                FallDeathScenario();
+                break;
         }
     }
 
@@ -261,6 +277,15 @@ public class GameMaster : MonoBehaviour
         endingScreen.ShowEnding(
             "THEY FOUND YOU!",
             "Pretend to be one of them to stay hidden."
+        );
+    }
+
+    void FallDeathScenario()
+    {
+        print("Fell out the world");
+        endingScreen.ShowEnding(
+            "FELL TO YOUR DEATH",
+            "You willing jumped into the Artic waters."
         );
     }
 }

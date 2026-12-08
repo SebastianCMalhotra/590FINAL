@@ -296,7 +296,7 @@ public class EnemyGroupController : MonoBehaviour
 
             case EnemyState.Failure:
                 ResetRecording();
-
+                enemyAudio.PlayJumpscareSound();
                 StartCoroutine(CompleteFailureSequence());
                 //foreach (EnemyLightVisual light in lights)
                 //{
@@ -533,6 +533,7 @@ public class EnemyGroupController : MonoBehaviour
         float elapsed = 0f;
         bool damageApplied = false;
 
+        
         GameMaster.Instance.PlayerTakeDamage();
 
         while (elapsed < failureFlashDuration)

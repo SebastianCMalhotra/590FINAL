@@ -18,7 +18,12 @@ public class EnemyAudio : MonoBehaviour
 
     public void PlayJumpscareSound()
     {
-        PlayRandom(jumpscareSounds);
+        if (jumpscareSounds == null || jumpscareSounds.Length == 0)
+            return;
+
+        AudioClip clip = jumpscareSounds[Random.Range(0, jumpscareSounds.Length)];
+
+        AudioSource.PlayClipAtPoint(clip, transform.position);
     }
 
     private void PlayRandom(AudioClip[] clips)

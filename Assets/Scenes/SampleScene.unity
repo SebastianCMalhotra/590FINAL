@@ -7053,7 +7053,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   maxHealth: 60
   currentHealth: 60
-  freezingRate: 1
+  freezingRate: 2
   regenerationRate: 0.5
   freezeGrace: 5
   lanternController: {fileID: 1720095913}
@@ -7858,7 +7858,7 @@ MonoBehaviour:
   - {fileID: 4963603970743565232, guid: b72b1681352e44c42a87401894d4b430, type: 3}
   - {fileID: 8640253989133144321, guid: 875f8ca6ae481479a8be8963925a43c9, type: 3}
   - {fileID: 910872201038519387, guid: 339f505c63e704f4fb74d3ab74317c26, type: 3}
-  count: 3500
+  count: 2500
   radius: 195
   maxSlope: 35
   scaleRange: {x: 0.8, y: 1.3}
@@ -8851,7 +8851,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2506b845739566049a342e2d0920b765, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameMaster
-  InitialTimeLeft: 10
+  InitialTimeLeft: 315
   CurrentTimeLeft: 0
   watch: {fileID: 2066141615}
   AggressionLevel: 0
